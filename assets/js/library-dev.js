@@ -295,8 +295,13 @@ function filterData(data, selectedDate, selectedAreas, selectedAudience) {
     return data.filter(row => {
 
 
-	const currentStartDate = new Date(row['Start Date']) || '';
-	const currentEndDate = new Date(row['End Date']) || '';
+	// Parse YYYY-MM-DD as local midnight; new Date("YYYY-MM-DD") is UTC and shifts by timezone
+	const parseCsvDate = str => {
+	    const p = str && String(str).match(/^(\d{4})-(\d{2})-(\d{2})$/);
+	    return p ? new Date(+p[1], +p[2] - 1, +p[3]) : new Date(str || NaN);
+	};
+	const currentStartDate = parseCsvDate(row['Start Date']);
+	const currentEndDate = parseCsvDate(row['End Date']);
 	const currentArea = row['Area'] || '';
 	const currentAUdience = row['Audience'] || '';
 	let selectedDateNoTime = null;
@@ -471,8 +476,10 @@ document.getElementById('selectedDate').addEventListener('change', function() {
     	// Store the current sorting state
     sortingState = $('#dataTable').DataTable().state();
     currentSearchValue = $('#dataTable_filter input').val();
-    selectedDate = new Date(document.getElementById('selectedDate').value);
-    selectedDate.setDate(selectedDate.getDate() + 1); // Add one day
+    // Parse as local midnight to avoid UTC timezone shift
+    const val = document.getElementById('selectedDate').value;
+    const [y, m, d] = val.split('-').map(Number);
+    selectedDate = new Date(y, m - 1, d);
     console.log("selectedDate: " + selectedDate);
 
     
