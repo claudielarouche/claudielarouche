@@ -50,31 +50,25 @@ Please note that you can also use the "search" box directly on the data table to
 <button type="button" id="selectAllAudiencesButton" class="btn btn-primary">Select All</button>
 <button type="button" id="unselectAllAudiencesButton" class="btn btn-secondary">Unselect All</button>
 <div class="checkbox">
-<label><input type="checkbox" id="babyCheckbox" class="audienceCheckbox" value="Baby" checked=""> Baby</label>
+<label><input type="checkbox" id="babiesToddlersCheckbox" class="audienceCheckbox" value="Babies and Toddlers" checked=""> Babies and Toddlers</label>
 </div>
 <div class="checkbox">
-<label><input type="checkbox" id="toddlerCheckbox" class="audienceCheckbox" value="Toddler" checked=""> Toddler</label>
+<label><input type="checkbox" id="childrenCheckbox" class="audienceCheckbox" value="Children" checked=""> Children</label>
 </div>
 <div class="checkbox">
-<label><input type="checkbox" id="preschoolCheckbox" class="audienceCheckbox" value="Preschool" checked=""> Preschool</label>
-</div>
-<div class="checkbox">
-<label><input type="checkbox" id="childCheckbox" class="audienceCheckbox" value="Child" checked=""> Child</label>
-</div>
-<div class="checkbox">
-<label><input type="checkbox" id="teenCheckbox" class="audienceCheckbox" value="Teen" checked=""> Teen</label>
+<label><input type="checkbox" id="teensCheckbox" class="audienceCheckbox" value="Teens" checked=""> Teens</label>
 </div>
 <div class="checkbox">
 <label><input type="checkbox" id="familyCheckbox" class="audienceCheckbox" value="Family" checked=""> Family</label>
 </div>
 <div class="checkbox">
-<label><input type="checkbox" id="adultCheckbox" class="audienceCheckbox" value="Adult" checked=""> Adult</label>
+<label><input type="checkbox" id="adultsCheckbox" class="audienceCheckbox" value="Adults" checked=""> Adults</label>
 </div>
 <div class="checkbox">
-<label><input type="checkbox" id="50plusCheckbox" class="audienceCheckbox" value="50-plus" checked=""> 50-plus</label>
+<label><input type="checkbox" id="olderAdultsCheckbox" class="audienceCheckbox" value="Older Adults" checked=""> Older Adults</label>
 </div>
 <div class="checkbox">
-<label><input type="checkbox" id="newcomersCheckbox" class="audienceCheckbox" value="Newcomers" checked=""> Newcomers</label>
+<label><input type="checkbox" id="unknownAudienceCheckbox" class="audienceCheckbox" value="Unknown" checked=""> Unknown</label>
 </div>
 </div>
 </div>

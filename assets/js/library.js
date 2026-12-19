@@ -25,6 +25,10 @@ window.onload = function() {
                 document.getElementById('csvData').innerHTML = 'Error loading data.';
             } else if (Array.isArray(results.data)) {
                 originalData = results.data;
+                // Label programs with no audience as "Unknown"
+                originalData.forEach(row => {
+                    if (!row['Audience'] || !row['Audience'].trim()) row['Audience'] = 'Unknown';
+                });
                 renderTable(originalData);
             } else {
                 console.error('Error loading data: Data is not an array.');
@@ -113,16 +117,7 @@ function renderTable(data) {
                                 sortOrderIndex = index;					  
                     tableHtml += `<td>${row[header]}</td>`;
                     break;
-            case 'Start Date': 	
-                    // Assign the index of the "Baby Scale" column to the babyScaleIndex variable
-                // minus 1 because it is after the URL column which is not shown
-                                              
-                    tableHtml += `<td>${formatDate(row[header])}</td>`;
-                    break;
-            case 'End Date': 	
-                    // Assign the index of the "Baby Scale" column to the babyScaleIndex variable
-                // minus 1 because it is after the URL column which is not shown
-                                              
+            case 'Date':
                     tableHtml += `<td>${formatDate(row[header])}</td>`;
                     break;
             case 'Program Name':
@@ -180,7 +175,7 @@ function renderTable(data) {
                 }
               
             ],
-        "order": [[0, 'asc'], [4, 'asc']],
+        "order": [[0, 'asc'], [3, 'asc']],
             "language": {
                 "emptyTable": "No data available in table, try <a href='javascript:void(0);' onclick='clearAllFilters()'>resetting all filters to default</a>.",
                 "zeroRecords": "No data available in table, try <a href='javascript:void(0);' onclick='clearAllFilters()'>resetting all filters to default</a>."
@@ -253,6 +248,8 @@ document.getElementById("showTodayOnly").addEventListener("change", function (ev
     renderTable(originalData);
 });
 
+const KNOWN_AREAS = ['central', 'east', 'south', 'west'];
+
 function filterData(data, selectedDate, selectedAreas, selectedAudience) {
    // If no date is selected, return the original data
    /*if (!selectedDate) {
@@ -263,23 +260,33 @@ function filterData(data, selectedDate, selectedAreas, selectedAudience) {
     return data.filter(row => {
 
 
-    // Parse YYYY-MM-DD as local midnight; new Date("YYYY-MM-DD") is UTC and shifts by timezone
+    // Parse YYYY-MM-DD or M/D/YYYY as local midnight; new Date("YYYY-MM-DD") is UTC and shifts by timezone
     const parseCsvDate = str => {
-        const p = str && String(str).match(/^(\d{4})-(\d{2})-(\d{2})$/);
-        return p ? new Date(+p[1], +p[2] - 1, +p[3]) : new Date(str || NaN);
+        const s = str ? String(str).trim() : '';
+        let p = s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/);
+        if (p) return new Date(+p[1], +p[2] - 1, +p[3]);
+        p = s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
+        if (p) return new Date(+p[3], +p[1] - 1, +p[2]);
+        return new Date(s || NaN);
     };
-    const currentStartDate = parseCsvDate(row['Start Date']);
-    const currentEndDate = parseCsvDate(row['End Date']);
+    const currentDate = parseCsvDate(row['Date']);
     const currentArea = row['Area'] || '';
     const currentAUdience = row['Audience'] || '';
     let selectedDateNoTime = null;
 
 
-    const areaCondition = !selectedAreas.length || selectedAreas.some(area => currentArea.toLowerCase().includes(area.toLowerCase()));
-    const audienceCondition = !selectedAudience.length || selectedAudience.some(audience => currentAUdience.toLowerCase().includes(audience.toLowerCase()));
-    const startDateNoTime = new Date(currentStartDate.getFullYear(), currentStartDate.getMonth(), currentStartDate.getDate())
-    const endDateNoTime = new Date(currentEndDate.getFullYear(), currentEndDate.getMonth(), currentEndDate.getDate())
-    
+    // Programs with no known area are never filtered out
+    const areaLower = currentArea.toLowerCase();
+    const knownArea = KNOWN_AREAS.some(area => areaLower.includes(area));
+    const areaCondition = !knownArea || selectedAreas.some(area => areaLower.includes(area.toLowerCase()));
+
+    // Audience is a comma-separated list; checkbox values match its entries exactly.
+    // "All Ages" programs are always shown, whatever audiences are selected.
+    const rowAudiences = currentAUdience.split(',').map(a => a.trim().toLowerCase()).filter(Boolean);
+    const audienceCondition = rowAudiences.includes('all ages') ||
+        selectedAudience.some(audience => rowAudiences.includes(audience.toLowerCase()));
+    const dateNoTime = new Date(currentDate.getFullYear(), currentDate.getMonth(), currentDate.getDate())
+
     if (selectedDate !== null) {
             selectedDateNoTime = new Date(selectedDate.getFullYear(), selectedDate.getMonth(), selectedDate.getDate())		
     }
@@ -287,12 +294,6 @@ function filterData(data, selectedDate, selectedAreas, selectedAudience) {
         
         
     const currentDay = row['Day of Week'] || '';
-
-    /*console.log("row start date" + row['Start Date']);
-    console.log("current start date" + currentStartDate);
-
-    console.log("row end date" + row['End Date']);
-    console.log("current end date" + currentEndDate);*/
 
     //const dayCondition = selectedDate.some(day => currentDay.toLowerCase() === day.toLowerCase());
 
@@ -304,34 +305,19 @@ function filterData(data, selectedDate, selectedAreas, selectedAudience) {
     
     
         
-    //const dateCondition = (selectedDate >= currentStartDate && selectedDate <= currentEndDate);
     let dateCondition = null;
 
     if (!selectedDate) {
-             dateCondition = true;
-         dayCondition = true;
+        dateCondition = true;
+        dayCondition = true;
     }
     else {
-        dateCondition = (selectedDateNoTime >= startDateNoTime && selectedDateNoTime <= endDateNoTime);
+        dateCondition = selectedDateNoTime.getTime() === dateNoTime.getTime();
     }
-     
 
     const today = new Date();
     const todayNoTime = new Date(today.getFullYear(), today.getMonth(), today.getDate())
-    const pastCondition = endDateNoTime >= todayNoTime;
-    /*if (pastCondition == false){
-        console.log("past event alert");
-        console.log("start " + startDateNoTime);
-        console.log("end " + endDateNoTime);
-    } */
-
-    const startDateCheck = selectedDate <= currentStartDate;
-    const endDateCheck = selectedDate >= currentEndDate
-
-    /*console.log("dateCondition " + dateCondition);
-    console.log("startDateCheck " + startDateCheck);
-    console.log("endDateCheck " + endDateCheck);*/
-    
+    const pastCondition = dateNoTime >= todayNoTime;
 
     return dayCondition && dateCondition && pastCondition && areaCondition && audienceCondition;
     });
