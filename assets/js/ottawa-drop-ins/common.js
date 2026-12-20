@@ -61,6 +61,8 @@ function renderTable(data) {
         header === 'Period' ||
         header === 'Time of day' ||
         header === 'Pool Type' ||
+        header === 'Latitude' ||
+        header === 'Longitude' ||
         (!showCategory && header === 'Category') ||
         (!showAge && (header === 'Age' || header === 'Activity Type'));
 
